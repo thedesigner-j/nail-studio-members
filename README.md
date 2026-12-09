@@ -173,6 +173,10 @@ Deploy this app (e.g. to Vercel) and set `WEBFLOW_SITE_ORIGIN` to your Webflow s
 
 **Embed only `/login`, not `/dashboard`.** The full app (multi-page nav, tables, the Look Book grid, etc.) isn't designed to live inside a small embedded iframe — trying to cram it in there is what causes clipped/cut-off content. Instead, the embed shows just the compact login screen; on successful sign-in (or if the visitor's already logged in), the app breaks the whole browser tab out to the full app on its own page. This also sidesteps a browser-cookie quirk: third-party iframes get treated as "cross-site" for cookie purposes, so an already-logged-in session doesn't always carry into an embedded page reliably in every browser.
 
+**Admin → Branding has the ready-to-paste embed code** (with this app's production address filled in, and the iframe resize script below) plus a Copy button, and shows which website `WEBFLOW_SITE_ORIGIN` currently allows.
+
+Browsers often refuse to move the whole tab from inside an iframe unless the visitor has just tapped something, which is the case on page load (an already-signed-in visitor, or an embed pointed at a page other than `/login`). So the app never leaves the full app stuck in the box: any page other than the sign-in screens that loads inside an iframe shows only an **Open the app** button (a `target="_top"` link, which is always allowed), and an already-signed-in visitor on the embedded sign-in screen gets the same button. The box is shrunk to fit the button.
+
 In Webflow, add an Embed element on the members page with:
 
 ```html
