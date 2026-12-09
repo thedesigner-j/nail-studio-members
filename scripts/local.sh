@@ -58,6 +58,12 @@ say "Starting the local database. The very first time this downloads a few GB an
 # image resizing, connection pooler): faster first download, less memory.
 npx --yes "$SUPABASE_CLI" start -x logflare,vector,edge-runtime,imgproxy,supavisor
 
+# `start` only runs the migrations when it creates the database. On every
+# later run, apply any new files in supabase/migrations/ (pulled since last
+# time) so new features find their tables. Already-applied ones are skipped.
+say "Applying any new database updates..."
+npx --yes "$SUPABASE_CLI" migration up
+
 # 5. The app ----------------------------------------------------------------
 say "Starting the app. Open http://localhost:3000 and sign in with admin@example.com / password123"
 say "Leave this window open while you use the app. Press Control+C here to stop it."
