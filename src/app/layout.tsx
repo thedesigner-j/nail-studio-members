@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { getBranding } from "@/lib/branding";
 import { Geist, Geist_Mono } from "next/font/google";
 import IframeResize from "@/components/iframe-resize";
+import EmbedGuard from "@/components/embed-guard";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="min-h-full flex flex-col">
         <IframeResize />
-        {children}
+        <EmbedGuard>{children}</EmbedGuard>
       </body>
     </html>
   );

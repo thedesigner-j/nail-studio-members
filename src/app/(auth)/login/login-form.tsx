@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { useActionState, useEffect } from "react";
 import { signIn } from "../actions";
+import { openInWholeTab, useIsFramed } from "@/components/embed-guard";
 
 export default function LoginForm({ next }: { next?: string }) {
   const [state, formAction, pending] = useActionState(signIn, null);
+  const framed = useIsFramed();
+  const signedIn = !!state && !state.error && !!state.next;
 
   useEffect(() => {
     if (!state || state.error || !state.next) return;
@@ -14,10 +17,10 @@ export default function LoginForm({ next }: { next?: string }) {
     // When this form is loaded inside the Webflow embed's iframe, send the
     // whole browser tab to the full app instead of loading it into the
     // iframe — the iframe is only ever meant to show the compact login
-    // screen. Navigating window.top from a nested frame is allowed by
-    // browsers by default (no sandbox attribute restricts it here).
+    // screen. Browsers can refuse that from an embed, so the form also
+    // shows an "Open the app" link below once signed in.
     if (window.top && window.top !== window.self) {
-      window.top.location.href = target;
+      openInWholeTab(target);
     } else {
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = target;
@@ -55,9 +58,15 @@ export default function LoginForm({ next }: { next?: string }) {
 
       {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
 
-      <button type="submit" disabled={pending} className="btn-primary w-full">
-        {pending ? "Signing in..." : "Sign in"}
-      </button>
+      {signedIn && framed ? (
+        <a href={state.next} target="_top" className="btn-primary w-full">
+          You&apos;re signed in. Open the app
+        </a>
+      ) : (
+        <button type="submit" disabled={pending} className="btn-primary w-full">
+          {pending ? "Signing in..." : "Sign in"}
+        </button>
+      )}
     </form>
   );
 }
