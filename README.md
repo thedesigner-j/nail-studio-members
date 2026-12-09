@@ -38,7 +38,7 @@ It runs `scripts/local.sh`, which:
 - checks Node and Docker are ready
 - points `.env.local` at the local database, first moving any existing `.env.local` with real keys to `.env.hosted.backup` (nothing is deleted)
 - installs dependencies when they've changed
-- starts local Supabase, then the app
+- starts local Supabase, applies any new files in `supabase/migrations/` that aren't in your local database yet (so new features find their tables after you pull), then starts the app
 
 Press Control+C to stop the app.
 

@@ -11,7 +11,35 @@ export default async function AdminChecklistPage({
   searchParams: Promise<{ month?: string }>;
 }) {
   const { month: requested } = await searchParams;
-  const goals = await getChecklist();
+  const load = await getChecklist();
+
+  if (load.status !== "ok") {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-semibold text-neutral-900">Checklist</h1>
+        <div role="alert" className="card space-y-2 border-amber-300 bg-amber-50">
+          {load.status === "missing" ? (
+            <>
+              <h2 className="font-medium text-neutral-900">The checklist needs a database update</h2>
+              <p className="text-sm text-neutral-700">
+                This database doesn&apos;t have the checklist yet. If you&apos;re running the app on your
+                computer, stop it (Control+C) and start it again with <code>npm run local</code>: that applies
+                the update. On the live app, apply <code>supabase/migrations/0020_checklist.sql</code> to the
+                database. Your January plan appears as soon as it&apos;s in.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2 className="font-medium text-neutral-900">Couldn&apos;t load the checklist</h2>
+              <p className="text-sm text-neutral-700">Refresh the page to try again.</p>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const goals = load.goals;
 
   const currentMonth = todayInBusinessTimezone().slice(0, 7);
   const goalMonths = [...new Set(goals.map((g) => g.month))];
