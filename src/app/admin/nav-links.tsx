@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const NAV_ITEMS = [
+export const NAV_ITEMS = [
+  { href: "/admin/checklist", label: "Checklist" },
   { href: "/admin/clients", label: "Clients" },
   { href: "/admin/hours", label: "Working Hours" },
   { href: "/admin/services", label: "Services & Rates" },
